@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>こえのAIノート 🎙️ - かんたん文字おこし＆まとめ</title>
+  <meta name="description" content="学校のじゅぎょうや勉強の録音を入れるだけで、おしゃべりをぜんぶ文字にして、まとめも作ってくれるAIアプリです。">
+  
+  <!-- スタイルシートの読み込み -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- アイコンを使うための設定 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- ヘッダー（タイトル部分） -->
+    <header>
+      <div class="logo-area">
+        <i class="fa-solid fa-wand-magic-sparkles logo-icon" id="header-logo"></i>
+        <h1 id="app-title">こえのAIノート 🎙️</h1>
+      </div>
+      <p class="subtitle" id="app-subtitle">録音を入れるだけで、文字おこし・まとめ・だいじなポイントをAIが自動で作るよ！</p>
+    </header>
+
+    <!-- 1. APIキー（ひみつのカギ）設定カード -->
+    <section class="card" id="api-config-card">
+      <div class="api-config-header" id="api-config-toggle">
+        <div class="input-label">
+          <i class="fa-solid fa-key"></i>
+          <span>🔑 AIの「ひみつのカギ」を設定する</span>
+        </div>
+        <div class="api-status" id="api-status-badge">
+          <span class="api-status-dot"></span>
+          <span id="api-status-text">まだはいってないよ</span>
+        </div>
+        <i class="fa-solid fa-chevron-down toggle-icon" id="api-toggle-icon"></i>
+      </div>
+      
+      <div class="api-config-body" id="api-config-content">
+        <div class="input-group">
+          <p class="api-help-text" style="margin-bottom: 0.5rem; font-size: 0.8rem;">
+            ※ 入力したカギは、あなたのパソコン（ブラウザ）の中にだけ安全に保存されます。ネットに勝手に流れることはありません。<br>
+            カギは <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI Studioのサイト <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i></a> から無料でゲットできます！
+          </p>
+          <div class="input-row">
+            <input type="password" id="api-key-input" placeholder="ここにカギを貼り付けてね（AIzaSy...）" aria-label="Gemini API Key">
+            <button class="btn btn-primary" id="btn-save-api-key" type="button">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>カギを保存する</span>
+            </button>
+          </div>
+          <div id="api-key-actions" style="display: none; margin-top: 0.5rem; justify-content: flex-end; gap: 0.5rem;">
+            <button class="btn btn-secondary" id="btn-test-api" type="button" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>うごくかテストする</span>
+            </button>
+            <button class="btn btn-danger" id="btn-delete-api-key" type="button" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+              <i class="fa-solid fa-trash-can"></i>
+              <span>カギを消す</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 音声入力 & 講義名入力カード -->
+    <main class="card" id="main-input-card">
+      <div class="form-section">
+        
+        <!-- ノートの名前 -->
+        <div class="input-group">
+          <label class="input-label" for="lecture-name-input">
+            <i class="fa-solid fa-book-bookmark"></i>
+            <span>ノートのなまえ（じゅぎょうの名前や日付など。なくてもOK！）</span>
+          </label>
+          <input type="text" id="lecture-name-input" placeholder="例: 5月23日の英語のじゅぎょう">
+        </div>
+
+        <!-- 音声ファイルアップロードエリア -->
+        <div class="input-group">
+          <label class="input-label">
+            <i class="fa-solid fa-microphone-lines"></i>
+            <span>録音した音声（おんせい）のファイル（20MBまで）</span>
+          </label>
+          
+          <div class="upload-container" id="drop-zone" tabindex="0" role="button" aria-label="音声ファイルを選択またはドラッグ＆ドロップ">
+            <i class="fa-solid fa-cloud-arrow-up upload-icon" id="upload-icon-status"></i>
+            <span class="upload-text" id="upload-main-text">音のファイルをここに引っ張ってくるか、クリックして選んでね！</span>
+            <span class="upload-subtext" id="upload-formats-text">使えるファイル: mp3, wav, m4a など (30秒〜2分くらいの短い音がおすすめ)</span>
+            <input type="file" id="audio-file-input" accept="audio/*">
+          </div>
+
+          <!-- 選択済みファイル情報とプレイヤー -->
+          <div class="selected-file-card" id="selected-file-area">
+            <div class="file-info-header">
+              <div class="file-details">
+                <i class="fa-solid fa-file-audio file-icon" id="selected-file-icon"></i>
+                <div class="file-meta">
+                  <span class="file-name" id="file-name-display">selected_audio.mp3</span>
+                  <span class="file-size" id="file-size-display">1.2 MB</span>
+                </div>
+              </div>
+              <button class="btn-remove-file" id="btn-remove-file" title="選びなおす" aria-label="ファイルを削除">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <audio id="audio-preview" controls></audio>
+          </div>
+        </div>
+
+        <!-- 実行ボタン -->
+        <div class="btn-submit-container">
+          <button class="btn btn-primary btn-generate" id="btn-generate-note" disabled type="button">
+            <i class="fa-solid fa-brain"></i>
+            <span>AIにノートを作ってもらう！ 🚀</span>
+          </button>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- 3. ローディング表示カード -->
+    <section class="card loading-card" id="loading-card-section">
+      <div class="audio-wave" id="visual-loading-wave">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="loader-status" id="loading-status-title">音をきいているよ... 👂</div>
+      <div class="loader-sub" id="loading-status-detail">ちょっと待ってね！（10秒〜30秒くらいでおわるよ）</div>
+    </section>
+
+    <!-- 4. 結果表示コンテナ -->
+    <div class="results-container" id="results-display-area">
+      
+      <div class="results-header-info">
+        <span class="results-title-display" id="results-lecture-title">📖 できあがったAIノート</span>
+        <button class="btn btn-secondary" id="btn-copy-all" type="button" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+          <i class="fa-solid fa-copy"></i>
+          <span>ぜんぶまとめてコピーする</span>
+        </button>
+      </div>
+
+      <!-- 4-1. 要約カード -->
+      <section class="card result-card" id="card-summary-result">
+        <div class="result-card-header">
+          <h2 class="result-card-title">
+            <i class="fa-solid fa-compress"></i>
+            <span>📝 3行でまとめたもの</span>
+          </h2>
+          <button class="btn btn-copy" id="btn-copy-summary" type="button" aria-label="まとめをコピー">
+            <i class="fa-regular fa-copy"></i>
+            <span>これをコピーする</span>
+          </button>
+        </div>
+        <div class="result-content" id="summary-result-content">
+          <!-- ここに要約が挿入されます -->
+        </div>
+      </section>
+
+      <!-- 4-2. 要点カード -->
+      <section class="card result-card" id="card-points-result">
+        <div class="result-card-header">
+          <h2 class="result-card-title">
+            <i class="fa-solid fa-list-check"></i>
+            <span>💡 だいじなポイント（要点）</span>
+          </h2>
+          <button class="btn btn-copy" id="btn-copy-points" type="button" aria-label="ポイントをコピー">
+            <i class="fa-regular fa-copy"></i>
+            <span>これをコピーする</span>
+          </button>
+        </div>
+        <div class="result-content" id="points-result-content">
+          <!-- ここに要点が挿入されます -->
+        </div>
+      </section>
+
+      <!-- 4-3. 文字起こしカード -->
+      <section class="card result-card" id="card-transcription-result">
+        <div class="result-card-header">
+          <h2 class="result-card-title">
+            <i class="fa-solid fa-align-left"></i>
+            <span>🎙️ 話したことぜんぶ（文字おこし）</span>
+          </h2>
+          <button class="btn btn-copy" id="btn-copy-transcription" type="button" aria-label="文字起こしをコピー">
+            <i class="fa-regular fa-copy"></i>
+            <span>これをコピーする</span>
+          </button>
+        </div>
+        <div class="result-content full-text" id="transcription-result-content">
+          <!-- ここに文字起こしが挿入されます -->
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+
+  <!-- トースト通知（画面下のポップアップ） -->
+  <div class="toast" id="toast-notification" role="status" aria-live="polite">
+    <i class="fa-solid fa-circle-check" id="toast-icon"></i>
+    <span id="toast-message">コピーしたよ！</span>
+  </div>
+
+  <!-- プログラムファイルの読み込み -->
+  <script src="app.js"></script>
+</body>
+</html>
