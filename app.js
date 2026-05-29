@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       // 最新の安定モデル gemini-2.5-flash に変更
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${testKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${testKey}`;
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
 (ここに文字起こしした内容をすべて書いてください)`;
 
       // ==========================================
-      // 【API連携】Gemini API に送信！ (モデルを gemini-2.5-flash に統一)
+      // 【API連携】Gemini API に送信！ (モデルを gemini-1.5-flash に統一)
       // ==========================================
       const generatedResultText = await callGeminiAudioAPI(base64Data, mimeType, unifiedPrompt);
       
@@ -408,10 +408,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // Gemini API 呼び出し (最新安定モデル gemini-2.5-flash)
+  // Gemini API 呼び出し (最新安定モデル gemini-1.5-flash)
   // ==========================================
   async function callGeminiAudioAPI(base64Data, mimeType, promptText) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiApiKey}`;
     
     const requestBody = {
       contents: [
